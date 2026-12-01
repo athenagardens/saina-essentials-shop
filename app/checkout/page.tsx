@@ -139,7 +139,7 @@ export default function CheckoutPage() {
             <h3 className="font-medium mb-2">Payment Instructions</h3>
             <p className="mb-2">Please pay the total of <strong>P {grandTotal}</strong> using one of these methods:</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong>Orange Money / MyZaka:</strong> 267 74 501 880</li>
+              <li><strong>Orange Money </strong> 267 721 01717</li>
               <li>
                 <strong>Absa Bank</strong><br />
                 Account Name: L. Mosinyi<br />
