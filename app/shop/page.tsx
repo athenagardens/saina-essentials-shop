@@ -65,19 +65,18 @@ const FEATURED_IDS = [
 
 const CATEGORIES = ["All", "Teas & Coffee", "Snacks & Honeys", "Powders", "Oils", "Essential Oils", "Bathing"];
 
-function SmallLogoMark({ className = "w-4 h-4" }: { className?: string }) {
+function TinyLogoMark({ className = "w-3 h-3" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.8"
       className={className}
       aria-hidden="true"
     >
       <path d="M12 2L19 12L12 22L5 12L12 2Z" />
-      <path d="M12 6L16 12L12 18L8 12L12 6Z" />
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
     </svg>
   );
 }
@@ -155,28 +154,26 @@ export default function ShopPage() {
     <main className="min-h-screen bg-[#FAF8F5] text-[#2B332B]">
       {/* TOP BAR */}
       <header className="bg-[#F6F3EC] border-b border-[#EAE4D9] sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="w-6 h-6 rounded border border-[#2B332B]/25 flex items-center justify-center text-[#2B332B]">
-              <SmallLogoMark className="w-3.5 h-3.5" />
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="font-serif text-base font-medium text-[#232B23]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-2 min-w-0">
+            <TinyLogoMark className="w-3.5 h-3.5 shrink-0 text-[#232B23]" />
+            <span className="flex flex-col leading-tight truncate">
+              <span className="font-serif text-sm sm:text-base font-medium text-[#232B23] truncate">
                 Saina Essentials
               </span>
-              <span className="text-[11px] text-[#6E736B]">
+              <span className="text-[10px] sm:text-[11px] text-[#6E736B] truncate">
                 Athena Gardens, Notwane
               </span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <Link href="/admin" className="text-xs text-[#5C6B4E] hover:underline">
               Admin
             </Link>
             <Link
               href="/cart"
-              className="bg-[#2B372B] hover:bg-[#3B4B3B] text-white px-4 py-2 rounded-md text-xs font-medium transition"
+              className="bg-[#2B372B] hover:bg-[#3B4B3B] text-white px-3.5 py-1.5 rounded-md text-xs font-medium transition"
             >
               View Cart {totalItems > 0 ? `(${totalItems})` : ""}
             </Link>
@@ -185,20 +182,20 @@ export default function ShopPage() {
       </header>
 
       {/* COVER / HERO SECTION */}
-      <section className="max-w-4xl mx-auto px-4 pt-12 pb-14 text-center">
-        <div className="flex justify-center mb-3 text-[#2B332B]">
-          <SmallLogoMark className="w-4 h-4" />
+      <section className="max-w-4xl mx-auto px-4 pt-10 pb-12 text-center">
+        <div className="flex justify-center mb-2 text-[#232B23]">
+          <TinyLogoMark className="w-3 h-3" />
         </div>
 
         <h1 className="font-serif text-4xl sm:text-5xl font-normal tracking-tight text-[#232B23] mb-3">
           Saina Essentials
         </h1>
 
-        <p className="font-serif text-lg sm:text-xl text-[#4A5048] mb-5">
+        <p className="font-serif text-lg sm:text-xl text-[#4A5048] mb-4">
           Clean. Healing. Naturally Nourishing.
         </p>
 
-        <p className="max-w-2xl mx-auto text-sm sm:text-[15px] leading-relaxed text-[#5C6159] mb-8">
+        <p className="max-w-2xl mx-auto text-sm sm:text-[15px] leading-relaxed text-[#5C6159] mb-7">
           Keto-friendly &bull; Diabetic-conscious &bull; Hormone supportive &bull; Sugar-free &amp; Gluten-free
           options. From our best-selling infused hibiscus and menopause seed granola to pure
           teas, flours, natural oils and essential oil blends.
@@ -219,7 +216,7 @@ export default function ShopPage() {
           Featured Products
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {featuredProducts.map((product: any) => {
             const imageUrl = getImageUrl(product.image);
             return (
@@ -229,7 +226,7 @@ export default function ShopPage() {
                   setActiveCategory("All");
                   handleBrowseProducts();
                 }}
-                className="bg-white rounded-xl border border-[#ECE7DD] p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:border-[#C9C2B4] transition cursor-pointer"
+                className="bg-white rounded-xl border border-[#ECE7DD] p-2.5 sm:p-3 overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:border-[#C9C2B4] transition cursor-pointer"
               >
                 <div className="relative w-full aspect-square rounded-lg bg-[#F4F0E8] overflow-hidden">
                   <Image
@@ -237,7 +234,7 @@ export default function ShopPage() {
                     alt={product.name}
                     fill
                     className="object-cover"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                   />
                 </div>
               </div>
@@ -285,8 +282,7 @@ export default function ShopPage() {
                 className="bg-white rounded-2xl border border-[#EDE6DC] overflow-hidden flex flex-col"
               >
                 <div
-                  className="relative w-full bg-[#F3EEE6] cursor-zoom-in"
-                  style={{ aspectRatio: "1 / 1" }}
+                  className="relative w-full aspect-square bg-[#F3EEE6] overflow-hidden cursor-zoom-in"
                   onClick={() => setZoomImage(imageUrl)}
                 >
                   <Image
@@ -370,6 +366,3 @@ export default function ShopPage() {
           </div>
         </div>
       )}
-    </main>
-  );
-}
