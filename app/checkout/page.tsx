@@ -142,9 +142,9 @@ export default function CheckoutPage() {
               <li><strong>Orange Money / MyZaka:</strong> 267 74 501 880</li>
               <li>
                 <strong>Absa Bank</strong><br />
-                Account Name: Saina Naturals<br />
-                Account Number: 12345<br />
-                Branch Code: 14445
+                Account Name: L. Mosinyi<br />
+                Account Number: 1397314<br />
+                Branch Code: Broadhurst
               </li>
             </ul>
             <p className="mt-3 text-xs text-gray-600">Use your name as the payment reference.</p>
