@@ -2,95 +2,86 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 
-type CartItem = {
+export interface CartItem {
   id: string;
   name: string;
   size: string;
   price: number;
   quantity: number;
-  image: string;
-};
+  image?: string;
+}
 
-type CartContextType = {
-  cart: CartItem[];
+interface CartContextType {
+  items: CartItem[];
+  totalItems: number;
+  subtotal: number;
   addToCart: (item: CartItem) => void;
   removeFromCart: (id: string, size: string) => void;
   updateQuantity: (id: string, size: string, quantity: number) => void;
   clearCart: () => void;
-  totalItems: number;
-  totalPrice: number;
-};
+}
 
-const CartContext = createContext<CartContextType | null>(null);
+const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("saina-cart");
-    if (saved) {
-      try {
-        setCart(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to load cart");
-      }
-    }
+    try {
+      const saved = localStorage.getItem("saina-cart");
+      if (saved) setItems(JSON.parse(saved));
+    } catch {}
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("saina-cart", JSON.stringify(cart));
-  }, [cart]);
+    try {
+      localStorage.setItem("saina-cart", JSON.stringify(items));
+    } catch {}
+  }, [items]);
 
-  const addToCart = (item: CartItem) => {
-    setCart((prev) => {
-      const existing = prev.find(
-        (p) => p.id === item.id && p.size === item.size
+  const addToCart = (newItem: CartItem) => {
+    setItems((prev) => {
+      const existingIndex = prev.findIndex(
+        (i) => i.id === newItem.id && i.size === newItem.size
       );
-      if (existing) {
-        return prev.map((p) =>
-          p.id === item.id && p.size === item.size
-            ? { ...p, quantity: p.quantity + item.quantity }
-            : p
-        );
+      if (existingIndex > -1) {
+        const updated = [...prev];
+        updated[existingIndex].quantity += newItem.quantity || 1;
+        return updated;
       }
-      return [...prev, item];
+      return [...prev, { ...newItem, quantity: newItem.quantity || 1 }];
     });
   };
 
   const removeFromCart = (id: string, size: string) => {
-    setCart((prev) => prev.filter((p) => !(p.id === id && p.size === size)));
+    setItems((prev) => prev.filter((i) => !(i.id === id && i.size === size)));
   };
 
   const updateQuantity = (id: string, size: string, quantity: number) => {
-    if (quantity < 1) {
+    if (quantity <= 0) {
       removeFromCart(id, size);
       return;
     }
-    setCart((prev) =>
-      prev.map((p) =>
-        p.id === id && p.size === size ? { ...p, quantity } : p
-      )
+    setItems((prev) =>
+      prev.map((i) => (i.id === id && i.size === size ? { ...i, quantity } : i))
     );
   };
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => setItems([]);
 
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
-        cart,
+        items,
+        totalItems,
+        subtotal,
         addToCart,
         removeFromCart,
         updateQuantity,
         clearCart,
-        totalItems,
-        totalPrice,
       }}
     >
       {children}
@@ -99,9 +90,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 }
 
 export function useCart() {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error("useCart must be used inside CartProvider");
+  const ctx = useContext(CartContext);
+  if (!ctx) {
+    throw new Error("useCart must be used within a CartProvider");
   }
-  return context;
+  return ctx;
 }
