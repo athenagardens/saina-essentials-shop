@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useCart } from "../components/CartContext";
 
 const DEFAULT_PRODUCTS = [
@@ -56,7 +56,31 @@ const DEFAULT_PRODUCTS = [
   { id: "bath_chamomile", name: "Chamomile Bathing Tea", category: "Bathing", desc: "Soft soothing flowers.", image: "chamomile.png", sizes: [{ label: "80g", price: 80 }] },
 ];
 
+const FEATURED_IDS = [
+  "hibiscus_loose",
+  "granola_menopause",
+  "cookies_coconut",
+  "honey_ginger",
+];
+
 const CATEGORIES = ["All", "Teas & Coffee", "Snacks & Honeys", "Powders", "Oils", "Essential Oils", "Bathing"];
+
+function SmallLogoMark({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 2L19 12L12 22L5 12L12 2Z" />
+      <path d="M12 6L16 12L12 18L8 12L12 6Z" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function ShopPage() {
   const { addToCart, totalItems } = useCart();
@@ -65,6 +89,7 @@ export default function ShopPage() {
   const [selectedSizes, setSelectedSizes] = useState<{ [key: string]: string }>({});
   const [stock, setStock] = useState<{ [key: string]: number }>({});
   const [zoomImage, setZoomImage] = useState<string | null>(null);
+  const catalogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const savedProducts = localStorage.getItem("saina-products");
@@ -87,6 +112,11 @@ export default function ShopPage() {
     }
   }, []);
 
+  const getImageUrl = (filename: string) =>
+    `https://raw.githubusercontent.com/athenagardens/Saina-Naturals/main/assets/${filename}`;
+
+  const featuredProducts = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter(Boolean);
+
   const filtered =
     activeCategory === "All"
       ? products
@@ -95,6 +125,10 @@ export default function ShopPage() {
       : activeCategory === "Snacks & Honeys"
       ? products.filter((p) => p.category === "Snacks" || p.category === "Honeys")
       : products.filter((p) => p.category === activeCategory);
+
+  const handleBrowseProducts = () => {
+    catalogRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleAdd = (product: any) => {
     const currentStock = stock[product.id];
@@ -118,29 +152,120 @@ export default function ShopPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8F5F0]">
-      <header className="bg-[#F3EEE6] border-b border-[#EDE6DC] sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="font-serif text-xl text-[#2F3E2F]">Saina Naturals</Link>
-          <div className="flex gap-3 items-center">
-            <Link href="/admin" className="text-sm text-[#5C6B4E]">Admin</Link>
-            <Link href="/cart" className="bg-[#2F3E2F] text-white px-4 py-2 rounded-lg text-sm">
-              Cart ({totalItems})
+    <main className="min-h-screen bg-[#FAF8F5] text-[#2B332B]">
+      {/* TOP BAR */}
+      <header className="bg-[#F6F3EC] border-b border-[#EAE4D9] sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <span className="w-6 h-6 rounded border border-[#2B332B]/25 flex items-center justify-center text-[#2B332B]">
+              <SmallLogoMark className="w-3.5 h-3.5" />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-serif text-base font-medium text-[#232B23]">
+                Saina Essentials
+              </span>
+              <span className="text-[11px] text-[#6E736B]">
+                Athena Gardens, Notwane
+              </span>
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="text-xs text-[#5C6B4E] hover:underline">
+              Admin
+            </Link>
+            <Link
+              href="/cart"
+              className="bg-[#2B372B] hover:bg-[#3B4B3B] text-white px-4 py-2 rounded-md text-xs font-medium transition"
+            >
+              View Cart {totalItems > 0 ? `(${totalItems})` : ""}
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-serif text-[#2F3E2F] mb-6">Shop All Products</h1>
+      {/* COVER / HERO SECTION */}
+      <section className="max-w-4xl mx-auto px-4 pt-12 pb-14 text-center">
+        <div className="flex justify-center mb-3 text-[#2B332B]">
+          <SmallLogoMark className="w-4 h-4" />
+        </div>
+
+        <h1 className="font-serif text-4xl sm:text-5xl font-normal tracking-tight text-[#232B23] mb-3">
+          Saina Essentials
+        </h1>
+
+        <p className="font-serif text-lg sm:text-xl text-[#4A5048] mb-5">
+          Clean. Healing. Naturally Nourishing.
+        </p>
+
+        <p className="max-w-2xl mx-auto text-sm sm:text-[15px] leading-relaxed text-[#5C6159] mb-8">
+          Keto-friendly &bull; Diabetic-conscious &bull; Hormone supportive &bull; Sugar-free &amp; Gluten-free
+          options. From our best-selling infused hibiscus and menopause seed granola to pure
+          teas, flours, natural oils and essential oil blends.
+        </p>
+
+        <button
+          type="button"
+          onClick={handleBrowseProducts}
+          className="bg-[#2B372B] hover:bg-[#3B4B3B] text-white text-sm font-medium px-6 py-2.5 rounded-md transition cursor-pointer"
+        >
+          Browse Products
+        </button>
+      </section>
+
+      {/* FEATURED PRODUCTS SHOWCASE */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+        <h2 className="font-serif text-xl sm:text-2xl text-center text-[#232B23] mb-7">
+          Featured Products
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {featuredProducts.map((product: any) => {
+            const imageUrl = getImageUrl(product.image);
+            return (
+              <div
+                key={`featured-${product.id}`}
+                onClick={() => {
+                  setActiveCategory("All");
+                  handleBrowseProducts();
+                }}
+                className="bg-white rounded-xl border border-[#ECE7DD] p-3 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:border-[#C9C2B4] transition cursor-pointer"
+              >
+                <div className="relative w-full aspect-square rounded-lg bg-[#F4F0E8] overflow-hidden">
+                  <Image
+                    src={imageUrl}
+                    alt={product.name}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* FULL CATALOG & INTERACTIVE SHOP */}
+      <div ref={catalogRef} id="products" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 border-t border-[#EAE4D9]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-serif text-[#2F3E2F]">Shop All Products</h2>
+            <p className="text-sm text-[#6E736B] mt-1">
+              Click any product photo to zoom, or select a size to add to your cart.
+            </p>
+          </div>
+        </div>
 
         <div className="flex flex-wrap gap-2 mb-8">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-full text-sm font-medium ${
-                activeCategory === cat ? "bg-[#2F3E2F] text-white" : "bg-white border border-[#EDE6DC] text-[#2F3E2F]"
+              className={`px-4 py-2 rounded-full text-sm font-medium transition ${
+                activeCategory === cat
+                  ? "bg-[#2F3E2F] text-white"
+                  : "bg-white border border-[#EDE6DC] text-[#2F3E2F] hover:bg-[#F3EEE6]"
               }`}
             >
               {cat}
@@ -152,11 +277,13 @@ export default function ShopPage() {
           {filtered.map((product) => {
             const currentStock = stock[product.id];
             const isOutOfStock = currentStock !== undefined && currentStock <= 0;
-            const imageUrl = `https://raw.githubusercontent.com/athenagardens/Saina-Naturals/main/assets/${product.image}`;
+            const imageUrl = getImageUrl(product.image);
 
             return (
-              <div key={product.id} className="bg-white rounded-2xl border border-[#EDE6DC] overflow-hidden flex flex-col">
-                {/* Fixed aspect ratio image container */}
+              <div
+                key={product.id}
+                className="bg-white rounded-2xl border border-[#EDE6DC] overflow-hidden flex flex-col"
+              >
                 <div
                   className="relative w-full bg-[#F3EEE6] cursor-zoom-in"
                   style={{ aspectRatio: "1 / 1" }}
@@ -171,7 +298,9 @@ export default function ShopPage() {
                   />
                   {isOutOfStock && (
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <span className="bg-red-600 text-white text-sm px-3 py-1 rounded-full">Out of Stock</span>
+                      <span className="bg-red-600 text-white text-sm px-3 py-1 rounded-full">
+                        Out of Stock
+                      </span>
                     </div>
                   )}
                 </div>
@@ -187,7 +316,9 @@ export default function ShopPage() {
                   <select
                     className="w-full border rounded-lg px-3 py-2 text-sm mb-3"
                     value={selectedSizes[product.id] || product.sizes[0].label}
-                    onChange={(e) => setSelectedSizes({ ...selectedSizes, [product.id]: e.target.value })}
+                    onChange={(e) =>
+                      setSelectedSizes({ ...selectedSizes, [product.id]: e.target.value })
+                    }
                     disabled={isOutOfStock}
                   >
                     {product.sizes.map((s: any) => (
@@ -221,7 +352,10 @@ export default function ShopPage() {
           className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
           onClick={() => setZoomImage(null)}
         >
-          <div className="relative max-w-3xl w-full max-h-[90vh]">
+          <div
+            className="relative max-w-3xl w-full max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               onClick={() => setZoomImage(null)}
               className="absolute -top-10 right-0 text-white text-sm bg-black/50 px-3 py-1 rounded"
@@ -231,7 +365,7 @@ export default function ShopPage() {
             <img
               src={zoomImage}
               alt="Zoomed product"
-              className="w-full h-full object-contain rounded-lg"
+              className="w-full h-full max-h-[85vh] object-contain rounded-lg"
             />
           </div>
         </div>
