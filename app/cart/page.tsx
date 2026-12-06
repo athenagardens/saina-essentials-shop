@@ -31,16 +31,12 @@ function TinyLogoMark({ size = 14 }: { size?: number }) {
 }
 
 export default function CartPage() {
-  const {
-    items,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-    totalItems,
-  } = useCart();
+  const { items, removeFromCart, updateQuantity, clearCart, totalItems } =
+    useCart();
 
   const subtotal = items.reduce(
-    (sum: number, item: any) => sum + Number(item.price || 0) * Number(item.quantity || 1),
+    (sum: number, item: any) =>
+      sum + Number(item.price || 0) * Number(item.quantity || 1),
     0
   );
 
@@ -96,7 +92,8 @@ export default function CartPage() {
               Your cart is currently empty.
             </p>
             <p className="text-sm text-gray-600 mb-6">
-              Explore our teas, seed granolas, sugar-free cookies, infused honeys, and oils.
+              Explore our teas, seed granolas, sugar-free cookies, infused
+              honeys, and oils.
             </p>
             <Link
               href="/"
@@ -185,8 +182,17 @@ export default function CartPage() {
                 <span>Subtotal</span>
                 <span>P {subtotal}</span>
               </div>
-              <p className="text-xs text-[#5C6B4E] mt-4">
-                Collection at Athena Gardens, Notwane · Orange Money / MyZaka · Absa Bank Transfer
+
+              <Link
+                href="/checkout"
+                className="mt-5 block w-full text-center bg-[#2F3E2F] text-white py-3 rounded-lg text-sm font-medium hover:bg-[#5C6B4E] transition"
+              >
+                Proceed to Checkout
+              </Link>
+
+              <p className="text-xs text-[#5C6B4E] mt-4 leading-relaxed">
+                Collection at Athena Gardens, Notwane · Orange Money / MyZaka ·
+                Absa Bank Transfer
               </p>
             </div>
           </div>
